@@ -6,12 +6,11 @@ Ticket: `docs/tickets/TASK-7.md` (`lib/tasks.ts`, `POST /api/tasks`).
 
 ## Problem
 
-`estimateHours` is validated only by range (`< 1 || > 40`), so non-numeric and non-whole values
-slip through: SQLite stores fractional values like `1.5` as-is and coerces wrong-typed values
-(`"3"`, `"abc"`, `true`, `NaN`) into arbitrary numbers — `"abc"` and `NaN` land as `NULL`,
-`"3"` as `3`. The API answers 201 with silently wrong data instead of a 422, so the client
-cannot tell the write failed. Accepts only whole numbers 1..40, explicitly typed, with a
-single 422 message.
+The original validation checked only the range (`< 1 || > 40`). SQLite stored `1.5` as-is and
+coerced the string `"3"` to the integer `3`, so the API returned 201 for both. The string `"abc"`
+also passed validation, but SQLite rejected the insert with a `CHECK` constraint failure.
+The API let that error propagate, resulting in a 500. TASK-7 requires a supplied estimate to be
+a whole number from 1 to 40 and returns 422 for invalid values.
 
 ## Acceptance criteria (from the ticket)
 
@@ -59,5 +58,5 @@ Exact rejection message (single source of truth, asserted in tests):
 | omits `estimateHours` → accepted, stored `null` | AC3 |
 | route-level: `POST /api/tasks` 201 on accepted value, 422 + exact error on `1.5` and `null` | AC2 |
 
-Rejected cases assert message equality (`toThrow("estimateHours must be a whole number 1..40")`)
-plus a `listTasks` "nothing stored" check.
+Each unit test for a rejected estimate checks for a `RuleViolation` with the exact message and
+uses `listTasks` to verify that no task was stored.

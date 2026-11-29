@@ -42,17 +42,15 @@ describe("tasks", () => {
     expect(() => moveTask(db, t.id, "done")).toThrow(RuleViolation);
   });
 
+  const INVALID_ESTIMATE_MESSAGE = "estimateHours must be a whole number 1..40";
+  const invalidEstimateError = expect.toSatisfy(
+    (error: unknown) => error instanceof RuleViolation && error.message === INVALID_ESTIMATE_MESSAGE,
+  );
+
   it("rejects a fractional estimateHours (1.5)", () => {
-    expect(() => createTask(db, { title: "Fractional", estimateHours: 1.5 })).toThrow(
-      "estimateHours must be a whole number 1..40",
-    );
+    expect(() => createTask(db, { title: "Fractional", estimateHours: 1.5 })).toThrow(invalidEstimateError);
     expect(listTasks(db)).toHaveLength(0);
   });
-
-  // TASK-7 whole-hour estimate matrix (spec/docs/specs/TASK-7.md decision table).
-  // Message equality is asserted (toThrow with the exact message), not just the
-  // error class, and "nothing stored" is checked via listTasks on every rejection.
-  const MESSAGE = "estimateHours must be a whole number 1..40";
 
   it.each([1, 40])("accepts estimateHours: %s (whole-hour boundary)", (h) => {
     const t = createTask(db, { title: "Boundary", estimateHours: h as number });
@@ -61,11 +59,11 @@ describe("tasks", () => {
   });
 
   it.each([0, 41, 1.5, "3", "abc", true, NaN, Infinity, null])(
-    "rejects estimateHours: %s with the exact message; nothing stored",
+    "rejects estimateHours: %s with a RuleViolation and the exact message",
     (h) => {
       expect(() =>
         createTask(db, { title: "Rejected", estimateHours: h as unknown as number }),
-      ).toThrow(MESSAGE);
+      ).toThrow(invalidEstimateError);
       expect(listTasks(db)).toHaveLength(0);
     },
   );
