@@ -48,7 +48,7 @@ Exact rejection message (single source of truth, asserted in tests):
 | accepts `estimateHours: 40` (whole-hour boundary high) | AC1, AC2 |
 | rejects `estimateHours: 0` with the exact message; nothing stored | AC1, AC2, AC4 |
 | rejects `estimateHours: 41` with the exact message; nothing stored | AC1, AC2, AC4 |
-| rejects `estimateHours: 1.5` with the exact message; nothing stored (regression test) | AC1, AC2, AC4 |
+| rejects `estimateHours: 1.5` with the exact message; nothing stored (regression case in the rejects `it.each` table) | AC1, AC2, AC4 |
 | rejects `estimateHours: "3"` with the exact message; nothing stored | AC1, AC2, AC4 |
 | rejects `estimateHours: "abc"` with the exact message; nothing stored | AC1, AC2, AC4 |
 | rejects `estimateHours: true` with the exact message; nothing stored | AC1, AC2, AC4 |

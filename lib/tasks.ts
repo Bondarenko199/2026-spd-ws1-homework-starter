@@ -12,14 +12,16 @@ export interface Task {
 
 export class RuleViolation extends Error {}
 
+const ESTIMATE_RULE_MESSAGE = "estimateHours must be a whole number 1..40";
+
 const NEXT: Record<Status, Status[]> = { todo: ["doing"], doing: ["todo", "done"], done: [] };
 
 export function createTask(db: DatabaseSync, input: { title: string; assignee?: string; estimateHours?: number }): Task {
   const title = input.title?.trim() ?? "";
   if (title.length < 1 || title.length > 120) throw new RuleViolation("title must be 1..120 characters");
   const h = input.estimateHours;
-  if (h !== undefined && !(typeof h === "number" && Number.isInteger(h) && h >= 1 && h <= 40)) {
-    throw new RuleViolation("estimateHours must be a whole number 1..40");
+  if (h !== undefined && !(Number.isInteger(h) && h >= 1 && h <= 40)) {
+    throw new RuleViolation(ESTIMATE_RULE_MESSAGE);
   }
   const result = db
     .prepare("insert into tasks (title, assignee, estimate_hours) values (?, ?, ?)")

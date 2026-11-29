@@ -4,6 +4,8 @@ import { createTask, listTasks, moveTask, RuleViolation } from "./tasks";
 import { POST } from "../app/api/tasks/route";
 import type { DatabaseSync } from "node:sqlite";
 
+const EXPECTED_ESTIMATE_ERROR = "estimateHours must be a whole number 1..40";
+
 // TASK-7 route-level: partial mock of @/lib/db preserving openDb, overriding the
 // named `db` export so POST /api/tasks writes to the in-memory test DB.
 // vi.mock is hoisted to the top level; testDb is assigned in the route describe's beforeEach.
@@ -42,15 +44,9 @@ describe("tasks", () => {
     expect(() => moveTask(db, t.id, "done")).toThrow(RuleViolation);
   });
 
-  const INVALID_ESTIMATE_MESSAGE = "estimateHours must be a whole number 1..40";
   const invalidEstimateError = expect.toSatisfy(
-    (error: unknown) => error instanceof RuleViolation && error.message === INVALID_ESTIMATE_MESSAGE,
+    (error: unknown) => error instanceof RuleViolation && error.message === EXPECTED_ESTIMATE_ERROR,
   );
-
-  it("rejects a fractional estimateHours (1.5)", () => {
-    expect(() => createTask(db, { title: "Fractional", estimateHours: 1.5 })).toThrow(invalidEstimateError);
-    expect(listTasks(db)).toHaveLength(0);
-  });
 
   it.each([1, 40])("accepts estimateHours: %s (whole-hour boundary)", (h) => {
     const t = createTask(db, { title: "Boundary", estimateHours: h as number });
@@ -97,13 +93,13 @@ describe("POST /api/tasks estimateHours", () => {
   it("returns 422 with the exact error for estimateHours: 1.5", async () => {
     const res = await post({ title: "Route fractional", estimateHours: 1.5 });
     expect(res.status).toBe(422);
-    expect(await res.json()).toEqual({ error: "estimateHours must be a whole number 1..40" });
+    expect(await res.json()).toEqual({ error: EXPECTED_ESTIMATE_ERROR });
   });
 
   it("returns 422 with the exact error for JSON null", async () => {
     const res = await post({ title: "Route null", estimateHours: null });
     expect(res.status).toBe(422);
-    expect(await res.json()).toEqual({ error: "estimateHours must be a whole number 1..40" });
+    expect(await res.json()).toEqual({ error: EXPECTED_ESTIMATE_ERROR });
   });
 
   it("returns 201 and stores null when estimateHours is omitted", async () => {
