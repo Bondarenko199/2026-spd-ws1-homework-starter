@@ -27,3 +27,9 @@ Team agent rules live here. Do **not** create `CLAUDE.md` — this file is the s
 - Governance: `docs/ai/team-agreement.md` (autonomy matrix, owners, rule changes)
 - Harness docs & templates: `docs/ai/` — handoff template, A/B note, hook testing
 - Rule/skill/hook header convention (owner · why · review-by): `docs/ai/templates/rule-header.md`
+
+## Commit trailers
+
+Every commit of a traced change carries trailers — `Refs: <KEY>` always, `Assisted-by:` for
+agent-assisted commits, `Evidence:` on the evidence commit. Full convention and the single-line
+`git commit --trailer` form: `.claude/rules/commits.md`.
